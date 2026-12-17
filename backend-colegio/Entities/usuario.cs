@@ -15,6 +15,4 @@ public class Usuario
     public int idRol { get; set; }
     [ForeignKey(nameof(idRol))]
     public Rol rol { get; set; } = null!;
-    public Estudiante? estudiante { get; set; }
-    public Profesor? profesor { get; set; }
 }
