@@ -1,0 +1,87 @@
+<section
+  class="tarjeta exito-card anim-aparecer"
+  role="status"
+  aria-live="polite"
+  aria-labelledby="exito-titulo"
+>
+  <div class="exito-hero">
+    <div class="check-circulo" aria-hidden="true">
+      <svg viewBox="0 0 52 52" width="44" height="44" fill="none">
+        <circle cx="26" cy="26" r="23" stroke="currentColor" stroke-width="3" stroke-opacity="0.22" />
+        <path
+          class="check-trazo"
+          d="M15 27.5L22.5 35L37.5 19"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+
+    <span class="chip chip-exito">Registro oficial confirmado</span>
+    <h2 id="exito-titulo">Matrícula registrada correctamente</h2>
+    <p class="exito-sub">
+      El estudiante ha sido inscrito en el sistema y su cuenta institucional se encuentra habilitada.
+    </p>
+  </div>
+
+  <!-- Credenciales generadas -->
+  <div class="credenciales-box">
+    <div class="credenciales-cabecera">
+      <span class="icono-seccion">
+        <app-icono nombre="candado" [tamano]="20" />
+      </span>
+      <div>
+        <h3>Credenciales de acceso inicial</h3>
+        <p>Proporcione esta información al estudiante o apoderado para su primer ingreso.</p>
+      </div>
+    </div>
+
+    <div class="credenciales-grid">
+      <div class="cred-item">
+        <span class="cred-label">Usuario asignado</span>
+        <strong class="cred-valor">{{ usuarioCreado() }}</strong>
+      </div>
+      <div class="cred-item">
+        <span class="cred-label">Contraseña inicial</span>
+        <strong class="cred-valor">{{ documento() }}</strong>
+      </div>
+    </div>
+
+    <p class="aviso-clave">
+      <app-icono nombre="alerta" [tamano]="17" />
+      <span>
+        La contraseña inicial corresponde al número de documento de identidad. Por seguridad, deberá
+        modificarse en el primer inicio de sesión.
+      </span>
+    </p>
+  </div>
+
+  <!-- Resumen de matrícula -->
+  <dl class="resumen-datos">
+    <div class="resumen-celda">
+      <dt>Estudiante</dt>
+      <dd>{{ resultado().estudiante }}</dd>
+    </div>
+    <div class="resumen-celda">
+      <dt>Año lectivo</dt>
+      <dd>{{ resultado().anio }}</dd>
+    </div>
+    <div class="resumen-celda">
+      <dt>Sección asignada</dt>
+      <dd>{{ resultado().seccion }}</dd>
+    </div>
+    <div class="resumen-celda">
+      <dt>Fecha de registro</dt>
+      <dd>{{ fechaFormateada() }}</dd>
+    </div>
+  </dl>
+
+  <div class="exito-acciones">
+    <button type="button" class="btn-primario" (click)="nuevaMatricula.emit()">
+      <app-icono nombre="birrete" [tamano]="18" />
+      <span>Registrar nueva matrícula</span>
+    </button>
+  </div>
+</section>

@@ -1,0 +1,102 @@
+<div class="shell">
+  @if (menuAbierto()) {
+    <div class="shell-backdrop" (click)="cerrarMenu()" aria-hidden="true"></div>
+  }
+
+  <aside class="sidebar" [class.abierto]="menuAbierto()" aria-label="Menú lateral">
+    <div class="sidebar-top">
+      <div class="sidebar-marca">
+        <span class="marca-badge">
+          <app-icono nombre="birrete" [tamano]="22" />
+        </span>
+        <div>
+          <strong class="marca-titulo">Institución Educativa</strong>
+          <span class="marca-sub">Gestión Académica</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar-movil"
+        (click)="cerrarMenu()"
+        aria-label="Cerrar menú"
+      >
+        <app-icono nombre="cerrar" [tamano]="20" />
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Navegación principal">
+      <span class="nav-grupo-titulo">Módulos académicos</span>
+
+      <button
+        type="button"
+        class="nav-item nav-deshabilitado"
+        disabled
+        aria-disabled="true"
+      >
+        <app-icono nombre="inicio" [tamano]="19" />
+        <span class="nav-texto">Panel principal</span>
+        <span class="nav-pronto">Próximamente</span>
+      </button>
+
+      <a
+        class="nav-item"
+        routerLink="/matricula"
+        routerLinkActive="activo"
+        (click)="cerrarMenu()"
+      >
+        <app-icono nombre="birrete" [tamano]="19" />
+        <span class="nav-texto">Matrícula académica</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-pie">
+      <div class="usuario-card">
+        <span class="avatar-degradado" aria-hidden="true">SA</span>
+        <div class="usuario-info">
+          <strong class="usuario-nombre">Secretaría Académica</strong>
+          <span class="usuario-rol">Administración</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-salir" (click)="salir()">
+        <app-icono nombre="salir" [tamano]="18" />
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="shell-principal">
+    <header class="topbar">
+      <div class="topbar-izq">
+        <button
+          type="button"
+          class="btn-hamburguesa"
+          (click)="alternarMenu()"
+          [attr.aria-expanded]="menuAbierto()"
+          aria-label="Abrir menú de navegación"
+        >
+          <app-icono nombre="menu" [tamano]="22" />
+        </button>
+
+        <div class="breadcrumb">
+          <span class="breadcrumb-raiz">Sistema Académico</span>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <strong class="breadcrumb-actual">Matrícula</strong>
+        </div>
+      </div>
+
+      <div class="topbar-der">
+        <span class="chip chip-primario">
+          <app-icono nombre="calendario" [tamano]="14" />
+          Año Lectivo 2026
+        </span>
+        <span class="avatar-degradado avatar-sm" aria-hidden="true">SA</span>
+      </div>
+    </header>
+
+    <main class="shell-contenido">
+      <router-outlet />
+    </main>
+  </div>
+</div>

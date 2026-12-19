@@ -1,0 +1,238 @@
+.login-split {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+/* Panel izquierdo con degradado (visible desde escritorio) */
+.login-hero {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  padding: 40px 48px;
+  background-image: var(--degradado);
+  color: #ffffff;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--esp-6);
+}
+
+.login-hero::before,
+.login-hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  pointer-events: none;
+}
+
+.login-hero::before {
+  width: 320px;
+  height: 320px;
+  top: -110px;
+  right: -90px;
+}
+
+.login-hero::after {
+  width: 260px;
+  height: 260px;
+  bottom: -90px;
+  left: -80px;
+}
+
+.hero-marca,
+.hero-centro,
+.hero-chips {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-marca {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.hero-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.16);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-marca-texto strong {
+  display: block;
+  font-family: var(--fuente-titulo);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.hero-marca-texto span {
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.hero-centro {
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.hero-ilustracion {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  filter: drop-shadow(0 10px 20px rgb(15 23 42 / 0.22));
+}
+
+.hero-frase {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #ffffff;
+}
+
+.hero-sub {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.86);
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: var(--radio-chip);
+  background: rgb(255 255 255 / 0.16);
+  border: 1px solid rgb(255 255 255 / 0.24);
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* Zona derecha: formulario */
+.login-zona-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-5);
+  padding: var(--esp-6) var(--esp-4);
+  background-color: var(--fondo);
+}
+
+.login-movil-banner {
+  width: 100%;
+  max-width: 430px;
+  padding: var(--esp-4) var(--esp-5);
+  border-radius: var(--radio-tarjeta);
+  background-image: var(--degradado);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  box-shadow: var(--sombra-lg);
+}
+
+.login-movil-banner strong {
+  display: block;
+  font-family: var(--fuente-titulo);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.login-movil-banner span {
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: var(--esp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.login-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-cabecera h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.login-subtitulo {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--texto-suave);
+}
+
+.btn-ojo {
+  position: absolute;
+  right: 6px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--texto-suave);
+}
+
+.btn-ojo:hover:not(:disabled) {
+  background-color: var(--primario-suave);
+  color: var(--primario);
+  transform: none;
+}
+
+.btn-login {
+  width: 100%;
+  min-height: 48px;
+  font-size: 15px;
+}
+
+@media (min-width: 900px) {
+  .login-split {
+    grid-template-columns: 1.05fr 1fr;
+  }
+
+  .login-hero {
+    display: flex;
+  }
+
+  .login-movil-banner {
+    display: none;
+  }
+
+  .login-zona-form {
+    padding: var(--esp-8);
+    background: none;
+  }
+
+  .login-card {
+    padding: 36px;
+  }
+}

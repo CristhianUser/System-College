@@ -1,0 +1,24 @@
+<div class="toast-zona" aria-live="polite" aria-atomic="false">
+  <!-- En React: lista.map(item => <div key={item.id}>...</div>) -->
+  @for (item of toast.lista(); track item.id) {
+    <div
+      class="toast-item"
+      [class.toast-error]="item.tipo === 'error'"
+      [class.toast-exito]="item.tipo === 'exito'"
+      role="status"
+    >
+      <span class="toast-icono">
+        <app-icono [nombre]="item.tipo === 'exito' ? 'check' : 'alerta'" [tamano]="18" />
+      </span>
+      <p class="toast-texto">{{ item.texto }}</p>
+      <button
+        type="button"
+        class="toast-cerrar"
+        (click)="toast.cerrar(item.id)"
+        aria-label="Cerrar notificación"
+      >
+        <app-icono nombre="cerrar" [tamano]="16" />
+      </button>
+    </div>
+  }
+</div>

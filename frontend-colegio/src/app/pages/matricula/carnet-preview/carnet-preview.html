@@ -1,0 +1,64 @@
+<aside class="carnet tarjeta anim-aparecer" aria-label="Vista previa de la credencial estudiantil">
+  <div class="carnet-banda">
+    <div class="carnet-banda-top">
+      <span class="carnet-etiqueta">
+        <app-icono nombre="birrete" [tamano]="14" />
+        Credencial estudiantil
+      </span>
+      <span class="carnet-anio">Año {{ datos().anio || '—' }}</span>
+    </div>
+    <p class="carnet-colegio">Institución Educativa · Registro Oficial</p>
+  </div>
+
+  <div class="carnet-cuerpo">
+    <div class="carnet-avatar-wrap">
+      <span class="carnet-avatar" aria-hidden="true">{{ iniciales() }}</span>
+      <span
+        class="chip"
+        [class.chip-exito]="documentoValido() && tieneNombre()"
+        [class.chip-acento]="!(documentoValido() && tieneNombre())"
+      >
+        @if (documentoValido() && tieneNombre()) {
+          <app-icono nombre="check" [tamano]="13" />
+          Datos completos
+        } @else {
+          Borrador en curso
+        }
+      </span>
+    </div>
+
+    <div class="carnet-identidad">
+      <span class="carnet-campo-label">Apellidos y nombres</span>
+      <h3 class="carnet-nombre" [class.placeholder]="!tieneNombre()">
+        {{ nombreCompleto() }}
+      </h3>
+      <div class="carnet-codigo-fila">
+        <span class="carnet-campo-label">Código institucional</span>
+        <span class="carnet-usuario">
+          <app-icono nombre="documento" [tamano]="14" />
+          {{ usuarioGenerado() }}
+        </span>
+      </div>
+    </div>
+
+    <div class="carnet-meta">
+      <div class="meta-item">
+        <span class="meta-label">Año lectivo</span>
+        <strong>{{ datos().anio || '—' }}</strong>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Género</span>
+        <strong>{{ generoTexto() }}</strong>
+      </div>
+      <div class="meta-item meta-item-ancho">
+        <span class="meta-label">Sección</span>
+        <strong>{{ seccionTexto() || '—' }}</strong>
+      </div>
+    </div>
+
+    <footer class="carnet-pie">
+      <span>Documento de identificación académica</span>
+      <span class="carnet-sello">Uso oficial</span>
+    </footer>
+  </div>
+</aside>

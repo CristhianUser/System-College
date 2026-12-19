@@ -1,0 +1,172 @@
+<div class="modal-overlay" (click)="alClickFondo($event)">
+  <div
+    class="modal-caja tarjeta"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-anio-titulo"
+    [class.anim-sacudir]="sacudir()"
+  >
+    <header class="modal-cabecera">
+      <div class="modal-cabecera-info">
+        <span class="icono-seccion">
+          <app-icono nombre="calendario" [tamano]="18" />
+        </span>
+        <div>
+          <span class="overline">Periodo académico</span>
+          <h2 id="modal-anio-titulo">Nuevo año lectivo</h2>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn-ghost btn-cerrar-modal"
+        (click)="solicitarCerrar()"
+        [disabled]="cargando()"
+        aria-label="Cerrar modal"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <form
+      class="modal-form paso-estudiante"
+      [formGroup]="form"
+      (ngSubmit)="enviar()"
+      novalidate
+    >
+      <div class="paso-panel modal-campos">
+        <div class="campo">
+          <label for="nuevo-anio-periodo">Año</label>
+          <div class="input-con-icono con-sufijo">
+            <span class="input-icono-izq">
+              <app-icono nombre="calendario" [tamano]="17" />
+            </span>
+            <input
+              #primerInput
+              id="nuevo-anio-periodo"
+              type="number"
+              formControlName="anio"
+              min="2000"
+              max="2100"
+              step="1"
+              placeholder="Ej. 2027"
+            />
+            @if (form.controls.anio.valid && form.controls.anio.touched) {
+              <span class="input-icono-estado">
+                <app-icono nombre="check" [tamano]="12" />
+              </span>
+            }
+          </div>
+          @if (form.controls.anio.touched && form.controls.anio.invalid) {
+            @if (form.controls.anio.hasError('required')) {
+              <span class="campo-error">El año es obligatorio.</span>
+            } @else if (form.controls.anio.hasError('anioDuplicado')) {
+              <span class="campo-error">Ese año ya existe</span>
+            } @else {
+              <span class="campo-error">Ingrese un año entero entre 2000 y 2100.</span>
+            }
+          }
+        </div>
+
+        <div class="campo">
+          <div class="campo-etiqueta-fila">
+            <label for="nuevo-anio-nombre">Nombre del año</label>
+            <span
+              class="campo-contador"
+              [class.completo]="nombreLongitud() > 0 && nombreLongitud() <= 120"
+            >
+              {{ nombreLongitud() }}/120
+            </span>
+          </div>
+          <div class="input-con-icono con-sufijo">
+            <span class="input-icono-izq">
+              <app-icono nombre="libro" [tamano]="17" />
+            </span>
+            <input
+              id="nuevo-anio-nombre"
+              type="text"
+              formControlName="nombreAnio"
+              maxlength="120"
+              placeholder="Ej. Año de la consolidación educativa"
+            />
+            @if (form.controls.nombreAnio.valid && form.controls.nombreAnio.touched) {
+              <span class="input-icono-estado">
+                <app-icono nombre="check" [tamano]="12" />
+              </span>
+            }
+          </div>
+          @if (form.controls.nombreAnio.touched && form.controls.nombreAnio.invalid) {
+            @if (form.controls.nombreAnio.hasError('required')) {
+              <span class="campo-error">El nombre del año es obligatorio.</span>
+            } @else if (form.controls.nombreAnio.hasError('maxlength')) {
+              <span class="campo-error">Máximo 120 caracteres.</span>
+            }
+          }
+        </div>
+
+        <div class="modal-fechas">
+          <div class="campo">
+            <label for="nuevo-anio-inicio">Fecha de inicio</label>
+            <div class="input-con-icono">
+              <span class="input-icono-izq">
+                <app-icono nombre="calendario" [tamano]="17" />
+              </span>
+              <input id="nuevo-anio-inicio" type="date" formControlName="inicio" />
+            </div>
+            @if (form.controls.inicio.touched && form.controls.inicio.invalid) {
+              <span class="campo-error">La fecha de inicio es obligatoria.</span>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="nuevo-anio-fin">Fecha de fin</label>
+            <div class="input-con-icono">
+              <span class="input-icono-izq">
+                <app-icono nombre="calendario" [tamano]="17" />
+              </span>
+              <input
+                id="nuevo-anio-fin"
+                type="date"
+                formControlName="fin"
+                [class.campo-invalido]="mostrarErrorRango()"
+              />
+            </div>
+            @if (form.controls.fin.touched && form.controls.fin.hasError('required')) {
+              <span class="campo-error">La fecha de fin es obligatoria.</span>
+            } @else if (mostrarErrorRango()) {
+              <span class="campo-error">La fecha de fin debe ser posterior al inicio</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (error()) {
+        <p class="alerta-error" role="alert">
+          <app-icono nombre="alerta" [tamano]="18" />
+          <span>{{ error() }}</span>
+        </p>
+      }
+
+      <div class="modal-acciones">
+        <button
+          type="button"
+          class="btn-secundario"
+          (click)="solicitarCerrar()"
+          [disabled]="cargando()"
+        >
+          Cancelar
+        </button>
+
+        <button type="submit" class="btn-primario btn-guardar-anio" [disabled]="cargando()">
+          @if (cargando()) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Guardando...</span>
+          } @else {
+            <app-icono nombre="check" [tamano]="18" />
+            <span>Crear año</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

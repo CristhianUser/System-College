@@ -1,0 +1,479 @@
+<section class="matricula-pagina" aria-labelledby="matricula-titulo">
+  <!-- Encabezado institucional del módulo -->
+  <header class="matricula-hero anim-aparecer">
+    <div class="hero-texto">
+      <h1 id="matricula-titulo">Registro de matrícula</h1>
+      <p>
+        Complete la ficha de inscripción académica y verifique la credencial estudiantil antes de confirmar.
+      </p>
+    </div>
+
+    <div class="hero-meta" aria-hidden="true">
+      <app-icono nombre="escuela" [tamano]="18" />
+      <div>
+        <strong>Secretaría Académica</strong>
+        <span>Proceso oficial de inscripción</span>
+      </div>
+    </div>
+  </header>
+
+  @if (resultado(); as res) {
+  <app-matricula-exito [resultado]="res" [documento]="documentoRegistrado()"
+    (nuevaMatricula)="iniciarNuevaMatricula()" />
+  } @else {
+  <!-- Barra de progreso de 3 pasos -->
+  <ol class="stepper tarjeta" aria-label="Pasos de matrícula">
+    @for (item of pasosMeta; track item.numero) {
+    <li class="stepper-item" [class.actual]="paso() === item.numero" [class.completado]="paso() > item.numero">
+      <button type="button" class="stepper-btn" [disabled]="item.numero > paso()" (click)="irAPaso(item.numero)"
+        [attr.aria-current]="paso() === item.numero ? 'step' : null">
+        <span class="stepper-circulo">
+          @if (paso() > item.numero) {
+          <app-icono nombre="check" [tamano]="16" />
+          } @else {
+          {{ item.numero }}
+          }
+        </span>
+        <span class="stepper-titulo">{{ item.titulo }}</span>
+      </button>
+    </li>
+    }
+  </ol>
+
+  <!-- Layout: formulario (izq) + carnet en vivo (der en escritorio, arriba en móvil) -->
+  <div class="matricula-layout">
+    <div class="carnet-columna">
+      <app-carnet-preview [datos]="vistaPrevia()" [seccionTexto]="seccionTexto()" />
+    </div>
+
+    <form class="tarjeta-glass form-card" [class.anim-sacudir]="sacudir()" [formGroup]="form" (ngSubmit)="enviar()"
+      novalidate>
+      <!-- PASO 1: Año y selección en 3 columnas Nivel | Grado | Sección -->
+      @if (paso() === 1) {
+      <section class="paso-bloque anim-aparecer" aria-labelledby="paso-1-titulo">
+        <div class="paso-cabecera paso-cabecera-con-anio">
+          <div class="paso-cabecera-info">
+            <span class="icono-seccion">
+              <app-icono nombre="calendario" [tamano]="18" />
+            </span>
+            <div>
+              <span class="overline">Paso 1 de 3</span>
+              <h2 id="paso-1-titulo">Periodo académico y sección</h2>
+            </div>
+          </div>
+
+          <div class="campo-anio-inline">
+            <label for="mat-anio">Año lectivo</label>
+            <div class="selector-anio">
+              <select id="mat-anio" class="anio-select" [class.vacio]="anios().length === 0" formControlName="anio"
+                [attr.aria-invalid]="
+                      (form.controls.anio.touched && form.controls.anio.invalid) || null
+                    ">
+                @if (cargandoAnios() && anios().length === 0) {
+                <option [ngValue]="0" disabled>Cargando…</option>
+                } @else if (anios().length === 0) {
+                <option [ngValue]="0" disabled>Sin años</option>
+                } @else {
+                @for (a of anios(); track a.anioPeriodo) {
+                <option [ngValue]="a.anioPeriodo">{{ a.anioPeriodo }}</option>
+                }
+                }
+              </select>
+              <button #btnNuevoAnio type="button" class="btn-step btn-nuevo-anio"
+                [class.destacado]="!cargandoAnios() && anios().length === 0" (click)="abrirModalAnio()"
+                aria-label="Nuevo año lectivo" title="Nuevo año lectivo">
+                <app-icono nombre="mas" [tamano]="16" />
+              </button>
+            </div>
+            @if (errorAnios()) {
+            <span class="campo-error anio-error" role="alert">{{ errorAnios() }}</span>
+            } @else if (form.controls.anio.touched && form.controls.anio.invalid) {
+            <span class="campo-error anio-error">El año lectivo es obligatorio.</span>
+            }
+          </div>
+        </div>
+
+        @if (errorNiveles()) {
+        <p class="alerta-error" role="alert">
+          <app-icono nombre="alerta" [tamano]="18" />
+          <span>{{ errorNiveles() }}</span>
+        </p>
+        }
+
+        <div class="selector-columnas">
+          <!-- Columna 1: Nivel -->
+          <fieldset class="selector-col activa">
+            <legend>
+              <span>Nivel</span>
+              @if (niveles().length > 0) {
+              <span class="col-contador">{{ niveles().length }}</span>
+              }
+            </legend>
+            <div class="selector-col-panel">
+              @if (niveles().length > 0) {
+              @for (n of niveles(); track n.nivelId) {
+              <label class="opcion-nivel" [class.activo]="nivelSel()?.nivelId === n.nivelId">
+                <input type="radio" name="mat-nivel" class="sr-only" [value]="n.nivelId"
+                  [checked]="nivelSel()?.nivelId === n.nivelId" (change)="elegirNivel(n.nivelId)" />
+                <span class="opcion-icono" aria-hidden="true">
+                  <app-icono nombre="birrete" [tamano]="15" />
+                </span>
+                <span class="opcion-texto">
+                  <span class="opcion-titulo">{{ n.nivel | titlecase }}</span>
+                  <span class="opcion-sub">
+                    {{ n.gradosResponse.length }}
+                    {{ n.gradosResponse.length === 1 ? 'grado' : 'grados' }}
+                  </span>
+                </span>
+                <span class="opcion-check" aria-hidden="true">
+                  @if (nivelSel()?.nivelId === n.nivelId) {
+                  <app-icono nombre="check" [tamano]="12" />
+                  }
+                </span>
+              </label>
+              }
+              } @else if (!errorNiveles()) {
+              <div class="col-vacio">
+                <span>Cargando niveles…</span>
+              </div>
+              } @else {
+              <div class="col-vacio">
+                <span>No disponible</span>
+              </div>
+              }
+            </div>
+          </fieldset>
+
+          <!-- Columna 2: Grado -->
+          <fieldset class="selector-col" [class.activa]="!!nivelSel()" [class.inactiva]="!nivelSel()">
+            <legend>
+              <span>Grado</span>
+              @if (nivelSel(); as nivel) {
+              <span class="col-contador">{{ nivel.gradosResponse.length }}</span>
+              }
+            </legend>
+            <div class="selector-col-panel">
+              @if (nivelSel(); as nivel) {
+              @if (nivel.gradosResponse.length > 0) {
+              @for (g of nivel.gradosResponse; track g) {
+              <label class="opcion-lista" [class.activo]="gradoSel() === g">
+                <input type="radio" name="mat-grado" class="sr-only" [value]="$index" [checked]="gradoSel() === g"
+                  (change)="elegirGrado($index)" />
+                <span class="opcion-lista-texto">{{ g.grado }}</span>
+                <span class="opcion-check" aria-hidden="true">
+                  @if (gradoSel() === g) {
+                  <app-icono nombre="check" [tamano]="12" />
+                  }
+                </span>
+              </label>
+              }
+              } @else {
+              <div class="col-vacio">
+                <span>Sin grados registrados</span>
+              </div>
+              }
+              } @else {
+              <div class="col-vacio">
+                <app-icono nombre="flecha-derecha" [tamano]="15" />
+                <span>Elija un nivel</span>
+              </div>
+              }
+            </div>
+          </fieldset>
+
+          <!-- Columna 3: Sección -->
+          <fieldset class="selector-col" [class.activa]="!!gradoSel()" [class.inactiva]="!gradoSel()"
+            [class.con-error]="form.controls.seccion.touched && form.controls.seccion.invalid">
+            <legend>
+              <span>Sección</span>
+              @if (gradoSel(); as grado) {
+              <span class="col-contador">{{ grado.seccionesResponses.length }}</span>
+              }
+            </legend>
+            <div class="selector-col-panel">
+              @if (gradoSel(); as grado) {
+              @if (grado.seccionesResponses.length > 0) {
+              @for (s of grado.seccionesResponses; track s.seccionId) {
+              <label class="opcion-lista" [class.activo]="vistaPrevia().seccion === s.seccionId">
+                <input type="radio" name="seccion" formControlName="seccion" class="sr-only" [value]="s.seccionId" />
+                <span class="opcion-lista-texto">{{ s.seccionNombre }}</span>
+                <span class="opcion-check" aria-hidden="true">
+                  @if (vistaPrevia().seccion === s.seccionId) {
+                  <app-icono nombre="check" [tamano]="12" />
+                  }
+                </span>
+              </label>
+              }
+              } @else {
+              <div class="col-vacio">
+                <span>Sin secciones registradas</span>
+              </div>
+              }
+              } @else {
+              <div class="col-vacio">
+                <app-icono nombre="flecha-derecha" [tamano]="15" />
+                <span>Elija un grado</span>
+              </div>
+              }
+            </div>
+          </fieldset>
+        </div>
+      </section>
+      }
+
+      <!-- PASO 2: Datos del estudiante -->
+      @if (paso() === 2) {
+      <section class="paso-bloque paso-estudiante anim-aparecer" formGroupName="est" aria-labelledby="paso-2-titulo">
+        <div class="paso-cabecera">
+          <div class="paso-cabecera-info">
+            <span class="icono-seccion">
+              <app-icono nombre="usuario" [tamano]="18" />
+            </span>
+            <div>
+              <span class="overline">Paso 2 de 3</span>
+              <h2 id="paso-2-titulo">Datos del estudiante</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="paso-panel grilla-dos">
+          <div class="campo">
+            <div class="campo-etiqueta-fila">
+              <label for="est-documento">Documento de identidad (DNI)</label>
+              <span class="campo-contador" [class.completo]="docLongitud() === 8">
+                {{ docLongitud() }}/8 dígitos
+              </span>
+            </div>
+            <div class="input-con-icono con-sufijo">
+              <span class="input-icono-izq">
+                <app-icono nombre="documento" [tamano]="17" />
+              </span>
+              <input id="est-documento" type="text" formControlName="documento" maxlength="8" inputmode="numeric"
+                placeholder="Ej. 12345678" />
+              @if (est.controls.documento.valid && est.controls.documento.touched) {
+              <span class="input-icono-estado">
+                <app-icono nombre="check" [tamano]="12" />
+              </span>
+              }
+            </div>
+            <span class="campo-ayuda">Usuario EST-documento · contraseña inicial.</span>
+            @if (est.controls.documento.touched && est.controls.documento.invalid) {
+            <span class="campo-error">El documento debe tener 8 dígitos.</span>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="est-nombres">Nombres</label>
+            <div class="input-con-icono con-sufijo">
+              <span class="input-icono-izq">
+                <app-icono nombre="usuario" [tamano]="17" />
+              </span>
+              <input id="est-nombres" type="text" formControlName="nombres" placeholder="Ej. Ana Lucía" />
+              @if (est.controls.nombres.valid && est.controls.nombres.touched) {
+              <span class="input-icono-estado">
+                <app-icono nombre="check" [tamano]="12" />
+              </span>
+              }
+            </div>
+            @if (est.controls.nombres.touched && est.controls.nombres.invalid) {
+            <span class="campo-error">Los nombres son obligatorios.</span>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="est-primer-apellido">Primer apellido</label>
+            <div class="input-con-icono con-sufijo">
+              <span class="input-icono-izq">
+                <app-icono nombre="usuario" [tamano]="17" />
+              </span>
+              <input id="est-primer-apellido" type="text" formControlName="primerApellido" placeholder="Ej. Pérez" />
+              @if (est.controls.primerApellido.valid && est.controls.primerApellido.touched) {
+              <span class="input-icono-estado">
+                <app-icono nombre="check" [tamano]="12" />
+              </span>
+              }
+            </div>
+            @if (est.controls.primerApellido.touched && est.controls.primerApellido.invalid) {
+            <span class="campo-error">El primer apellido es obligatorio.</span>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="est-segundo-apellido">Segundo apellido</label>
+            <div class="input-con-icono con-sufijo">
+              <span class="input-icono-izq">
+                <app-icono nombre="usuario" [tamano]="17" />
+              </span>
+              <input id="est-segundo-apellido" type="text" formControlName="segundoApellido" placeholder="Ej. Díaz" />
+              @if (est.controls.segundoApellido.valid && est.controls.segundoApellido.touched) {
+              <span class="input-icono-estado">
+                <app-icono nombre="check" [tamano]="12" />
+              </span>
+              }
+            </div>
+            @if (est.controls.segundoApellido.touched && est.controls.segundoApellido.invalid) {
+            <span class="campo-error">El segundo apellido es obligatorio.</span>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="est-fecha-nacimiento">Fecha de nacimiento</label>
+            <div class="input-con-icono">
+              <span class="input-icono-izq">
+                <app-icono nombre="calendario" [tamano]="17" />
+              </span>
+              <input id="est-fecha-nacimiento" type="date" formControlName="fechaNacimiento" />
+            </div>
+            @if (est.controls.fechaNacimiento.touched && est.controls.fechaNacimiento.invalid) {
+            <span class="campo-error">La fecha de nacimiento es obligatoria.</span>
+            }
+          </div>
+
+          <fieldset class="campo campo-fieldset">
+            <legend>Género</legend>
+            <div class="opciones-genero" role="radiogroup" aria-label="Género">
+              <label class="opcion-lista" [class.activo]="vistaPrevia().est.genero === 'M'">
+                <input type="radio" formControlName="genero" value="M" class="sr-only" />
+                <span class="opcion-lista-texto">Masculino</span>
+                <span class="opcion-check" aria-hidden="true">
+                  @if (vistaPrevia().est.genero === 'M') {
+                  <app-icono nombre="check" [tamano]="12" />
+                  }
+                </span>
+              </label>
+              <label class="opcion-lista" [class.activo]="vistaPrevia().est.genero === 'F'">
+                <input type="radio" formControlName="genero" value="F" class="sr-only" />
+                <span class="opcion-lista-texto">Femenino</span>
+                <span class="opcion-check" aria-hidden="true">
+                  @if (vistaPrevia().est.genero === 'F') {
+                  <app-icono nombre="check" [tamano]="12" />
+                  }
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+      }
+
+      <!-- PASO 3: Resumen y confirmación -->
+      @if (paso() === 3) {
+      <section class="paso-bloque paso-verificacion anim-aparecer" aria-labelledby="paso-3-titulo">
+        <div class="paso-cabecera">
+          <div class="paso-cabecera-info">
+            <span class="icono-seccion">
+              <app-icono nombre="check" [tamano]="18" />
+            </span>
+            <div>
+              <span class="overline">Paso 3 de 3</span>
+              <h2 id="paso-3-titulo">Verificación y confirmación</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="resumen-bloque">
+          <div class="resumen-cabecera">
+            <h3>Asignación académica</h3>
+            <button type="button" class="btn-ghost btn-editar" (click)="irAPaso(1)">
+              Editar
+            </button>
+          </div>
+          <dl class="resumen-lista">
+            <div>
+              <dt>Año lectivo</dt>
+              <dd>{{ vistaPrevia().anio }}</dd>
+            </div>
+            <div>
+              <dt>Sección</dt>
+              <dd>{{ seccionTexto() || '—' }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="resumen-bloque">
+          <div class="resumen-cabecera">
+            <h3>Identificación del estudiante</h3>
+            <button type="button" class="btn-ghost btn-editar" (click)="irAPaso(2)">
+              Editar
+            </button>
+          </div>
+          <dl class="resumen-lista">
+            <div>
+              <dt>Documento</dt>
+              <dd>{{ vistaPrevia().est.documento }}</dd>
+            </div>
+            <div>
+              <dt>Usuario a generar</dt>
+              <dd>EST-{{ vistaPrevia().est.documento }}</dd>
+            </div>
+            <div>
+              <dt>Nombre completo</dt>
+              <dd>
+                {{ vistaPrevia().est.nombres }} {{ vistaPrevia().est.primerApellido }}
+                {{ vistaPrevia().est.segundoApellido }}
+              </dd>
+            </div>
+            <div>
+              <dt>Nacimiento y género</dt>
+              <dd>
+                {{ vistaPrevia().est.fechaNacimiento }} ·
+                {{ vistaPrevia().est.genero === 'F' ? 'Femenino' : 'Masculino' }}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      }
+
+      @if (error()) {
+      <p class="alerta-error" role="alert">
+        <app-icono nombre="alerta" [tamano]="18" />
+        <span>{{ error() }}</span>
+      </p>
+      }
+
+      <div class="acciones-paso">
+        @if (paso() > 1) {
+        <button type="button" class="btn-secundario" (click)="pasoAnterior()" [disabled]="cargando()">
+          <app-icono nombre="flecha-izquierda" [tamano]="18" />
+          <span>Atrás</span>
+        </button>
+        } @else {
+        <div class="paso-estado">
+          @if (seccionTexto(); as resumen) {
+          <p class="seleccion-resumen anim-aparecer">
+            <app-icono nombre="check" [tamano]="14" />
+            <strong>{{ resumen }}</strong>
+          </p>
+          } @else if (form.controls.seccion.touched && form.controls.seccion.invalid) {
+          <span class="campo-error">Seleccione una sección</span>
+          } @else {
+          <span class="paso-pista">Seleccione nivel, grado y sección</span>
+          }
+        </div>
+        }
+
+        @if (paso() < 3) { <button type="button" class="btn-primario" (click)="siguientePaso()">
+          <span>Siguiente</span>
+          <app-icono nombre="flecha-derecha" [tamano]="18" />
+          </button>
+          } @else {
+          <button type="submit" class="btn-primario btn-confirmar" [disabled]="cargando()">
+            @if (cargando()) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Guardando…</span>
+            } @else {
+            <app-icono nombre="check" [tamano]="18" />
+            <span>Registrar matrícula</span>
+            }
+          </button>
+          }
+      </div>
+    </form>
+  </div>
+  }
+
+  @if (modalAnioAbierto()) {
+  <app-anio-modal [aniosExistentes]="aniosPeriodos()" (creado)="alCrearAnio($event)" (cerrar)="cerrarModalAnio()" />
+  }
+</section>

@@ -1,0 +1,134 @@
+@keyframes modal-fondo {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--esp-4);
+  background-color: rgb(15 30 61 / 0.45);
+  animation: modal-fondo var(--rapido) both;
+}
+
+.modal-caja {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: var(--esp-5);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  animation: modal-entrar var(--normal) both;
+}
+
+.modal-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding-bottom: var(--esp-3);
+  border-bottom: 1px solid var(--borde);
+}
+
+.modal-cabecera-info {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.modal-cabecera .icono-seccion {
+  width: 36px;
+  height: 36px;
+}
+
+.modal-cabecera h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.btn-cerrar-modal {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.modal-campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.modal-fechas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-3);
+}
+
+.modal-form input.campo-invalido {
+  border-color: var(--error);
+  background-color: var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 0 0 3px rgb(239 68 68 / 0.12);
+}
+
+.modal-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--borde);
+}
+
+.modal-acciones button {
+  min-height: 40px;
+  padding: 8px 16px;
+}
+
+.btn-guardar-anio {
+  min-width: 146px;
+}
+
+@media (min-width: 520px) {
+  .modal-fechas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay,
+  .modal-caja {
+    animation-duration: 0.01ms !important;
+  }
+}

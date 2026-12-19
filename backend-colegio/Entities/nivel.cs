@@ -9,4 +9,5 @@ public class Nivel
     [Key]
     public int idNivel { get; set; }
     public string nombre { get; set; }
+    public List<Grado> grados { get; set; }
 }

@@ -1,0 +1,156 @@
+<section class="login-split" aria-labelledby="login-titulo">
+  <!-- Mitad izquierda: identidad institucional con emblema sobrio -->
+  <aside class="login-hero">
+    <div class="hero-marca">
+      <span class="hero-logo">
+        <app-icono nombre="birrete" [tamano]="24" />
+      </span>
+      <div class="hero-marca-texto">
+        <strong>Institución Educativa</strong>
+        <span>Sistema de Gestión Académica</span>
+      </div>
+    </div>
+
+    <div class="hero-centro">
+      <!-- Emblema institucional sobrio -->
+      <svg
+        class="hero-ilustracion"
+        viewBox="0 0 220 140"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <rect x="18" y="16" width="184" height="108" rx="10" stroke="white" stroke-opacity="0.22" stroke-width="1.5" />
+        <rect x="28" y="26" width="164" height="88" rx="6" fill="white" fill-opacity="0.06" stroke="#F3D27A" stroke-opacity="0.35" stroke-width="1" />
+        <!-- Escudo institucional minimalista -->
+        <path
+          d="M110 38L136 48V71C136 87 125 99 110 104C95 99 84 87 84 71V48L110 38Z"
+          fill="white"
+          fill-opacity="0.1"
+          stroke="white"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M110 53L126 60L110 67L94 60L110 53Z"
+          fill="#F3D27A"
+        />
+        <path
+          d="M100 64V73C100 76.5 104.5 79 110 79C115.5 79 120 76.5 120 73V64"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <line x1="96" y1="88" x2="124" y2="88" stroke="#F3D27A" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.85" />
+        <line x1="46" y1="70" x2="70" y2="70" stroke="white" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" />
+        <line x1="150" y1="70" x2="174" y2="70" stroke="white" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+
+      <h2 class="hero-frase">Plataforma de Gestión Académica</h2>
+      <p class="hero-sub">
+        Administración centralizada de matrículas, registros estudiantiles y seguimiento institucional.
+      </p>
+    </div>
+
+    <div class="hero-chips">
+      <span class="hero-chip">
+        <app-icono nombre="escuela" [tamano]="15" />
+        Secretaría Académica
+      </span>
+      <span class="hero-chip">
+        <app-icono nombre="libro" [tamano]="15" />
+        Acceso Autorizado
+      </span>
+    </div>
+  </aside>
+
+  <!-- Mitad derecha: formulario de acceso -->
+  <div class="login-zona-form">
+    <div class="login-movil-banner" aria-hidden="true">
+      <span class="hero-logo">
+        <app-icono nombre="birrete" [tamano]="22" />
+      </span>
+      <div>
+        <strong>Institución Educativa</strong>
+        <span>Sistema de Gestión Académica</span>
+      </div>
+    </div>
+
+    <!-- En React: <form onSubmit={enviar}> -->
+    <form
+      class="tarjeta-glass login-card anim-aparecer"
+      [class.anim-sacudir]="sacudir()"
+      (ngSubmit)="enviar()"
+      novalidate
+    >
+      <header class="login-cabecera">
+        <span class="overline">Acceso institucional</span>
+        <h1 id="login-titulo">Iniciar sesión</h1>
+        <p class="login-subtitulo">Ingrese sus credenciales asignadas (formato EST-documento).</p>
+      </header>
+
+      <div class="campo">
+        <label for="login-usuario">Usuario</label>
+        <div class="input-con-icono">
+          <span class="input-icono-izq">
+            <app-icono nombre="usuario" [tamano]="18" />
+          </span>
+          <input
+            id="login-usuario"
+            type="text"
+            name="usuario"
+            [(ngModel)]="usuario"
+            required
+            autocomplete="username"
+            placeholder="Ej. EST-12345678"
+          />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="login-contrasena">Contraseña</label>
+        <div class="input-con-icono con-sufijo">
+          <span class="input-icono-izq">
+            <app-icono nombre="candado" [tamano]="18" />
+          </span>
+          <input
+            id="login-contrasena"
+            [type]="mostrarContrasena() ? 'text' : 'password'"
+            name="contrasena"
+            [(ngModel)]="contrasena"
+            required
+            autocomplete="current-password"
+            placeholder="Ingrese su contraseña"
+          />
+          <button
+            type="button"
+            class="btn-ojo"
+            (click)="alternarContrasena()"
+            [attr.aria-pressed]="mostrarContrasena()"
+            [attr.aria-label]="mostrarContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            <app-icono [nombre]="mostrarContrasena() ? 'ojo-cerrado' : 'ojo'" [tamano]="18" />
+          </button>
+        </div>
+        <span class="campo-ayuda">En el primer acceso, la contraseña inicial corresponde al número de documento de identidad.</span>
+      </div>
+
+      <button type="submit" class="btn-primario btn-login" [disabled]="cargando()">
+        @if (cargando()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Verificando acceso…</span>
+        } @else {
+          <span>Ingresar al sistema</span>
+          <app-icono nombre="flecha-derecha" [tamano]="18" />
+        }
+      </button>
+
+      @if (error()) {
+        <p class="alerta-error" role="alert">
+          <app-icono nombre="alerta" [tamano]="18" />
+          <span>{{ error() }}</span>
+        </p>
+      }
+    </form>
+  </div>
+</section>
